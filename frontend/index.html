@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CALER — Carbon Command Center (กทม. View)</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- Top bar -->
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">🌱</span>
+            <div>
+                <div class="brand-title">CALER Command Center <span class="user-tag">ADMIN</span></div>
+                <div class="brand-sub">Carbon Assessment &amp; Live Emission Response — กรุงเทพมหานคร</div>
+            </div>
+        </div>
+        <div id="statusPill" class="status-pill status-ok">
+            <span class="status-dot"></span>
+            <span id="statusText">DISCONNECTED</span>
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <!-- Sidebar: read-only, all controls locked -->
+        <aside class="sidebar">
+            <h3>Controls</h3>
+
+            <label>Camera index</label>
+            <input type="number" id="cameraIndex" value="0" min="0" max="5" />
+
+            <label>Detection confidence <span id="confVal">0.35</span></label>
+            <input type="range" id="confidence" min="0.1" max="0.9" step="0.05" value="0.35" />
+
+            <label>Alert threshold (g CO2/min) <span id="threshVal">1500</span></label>
+            <input type="range" id="threshold" min="200" max="5000" step="100" value="1500" />
+
+            <div class="btn-row">
+                <button id="startBtn" class="btn btn-primary">Start</button>
+                <button id="stopBtn" class="btn btn-secondary">Stop</button>
+            </div>
+
+            <hr />
+
+            <h3>📐 Calibration</h3>
+            <p class="hint">Click 4 points directly on the video, tracing a rectangle on the road (e.g. lane markings). Pick a real-world size preset to match.</p>
+
+            <button id="pickPointsBtn" class="btn btn-secondary full-width">Click points on video</button>
+
+            <label>Real-world rectangle size</label>
+            <select id="calibPreset">
+                <option value="3.5,10">Standard lane — 3.5m × 10m</option>
+                <option value="3.75,15">Wide lane — 3.75m × 15m</option>
+                <option value="2.5,8">Motorcycle lane — 2.5m × 8m</option>
+                <option value="custom">Custom…</option>
+            </select>
+
+            <button id="applyCalibBtn" class="btn btn-primary full-width">Apply calibration</button>
+
+            <div id="sidebarMsg" class="sidebar-msg"></div>
+        </aside>
+
+        <!-- Main content: fully live, view-only -->
+        <main class="main">
+
+            <div id="alertBanner" class="alert-banner alert-banner-ok">
+                Waiting for stream…
+            </div>
+
+            <div class="video-metrics-row">
+                <div class="video-panel">
+                    <img id="videoFrame" src="" alt="Live camera feed" />
+                    <div id="videoPlaceholder" class="video-placeholder">
+                        Press <b>Start</b> in the sidebar to begin
+                    </div>
+                </div>
+
+                <div class="metrics-col">
+                    <div class="metric-row">
+                        <div class="metric-card">
+                            <div class="metric-label">CO2 Rate</div>
+                            <div class="metric-value" id="co2Rate">0 g/min</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Idling Now</div>
+                            <div class="metric-value" id="idlingCount">0</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Cumulative CO2</div>
+                        <div class="metric-value" id="co2Total">0 g</div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-title">Vehicles tracked</div>
+                        <div id="vehicleChips" class="chip-row"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs: navigation only, stays interactive -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="overview">Overview</button>
+                <button class="tab-btn" data-tab="trend">CO2 Trend</button>
+                <button class="tab-btn" data-tab="heatmap">Congestion Heatmap</button>
+            </div>
+
+            <div id="tab-overview" class="tab-content active">
+                <div class="panel">
+                    <div class="panel-title">CO2 by vehicle type</div>
+                    <table class="data-table">
+                        <thead><tr><th>Vehicle type</th><th>CO2 (g)</th></tr></thead>
+                        <tbody id="co2ByTypeBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-trend" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">CO2 emitted per step (g)</div>
+                    <canvas id="trendChart" height="90"></canvas>
+                </div>
+            </div>
+
+            <div id="tab-heatmap" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">Vehicle position density</div>
+                    <div id="heatmapGrid" class="heatmap-grid"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

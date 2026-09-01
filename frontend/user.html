@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CALER — Live Traffic Heatmap</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Top bar -->
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">🌱</span>
+            <div>
+                <div class="brand-title">CALER Live View <span class="user-tag">USER</span></div>
+                <div class="brand-sub">Read-only — Congestion Heatmap</div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div id="statusPill" class="status-pill status-ok">
+                <span class="status-dot"></span>
+                <span id="statusText">DISCONNECTED</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="user-layout">
+        <div class="metric-row">
+            <div class="metric-card">
+                <div class="metric-label">CO2 Rate</div>
+                <div class="metric-value" id="co2Rate">0 g/min</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Idling Now</div>
+                <div class="metric-value" id="idlingCount">0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Cumulative CO2</div>
+                <div class="metric-value" id="co2Total">0 g</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Live Congestion Heatmap</div>
+            <div class="heatmap-map-wrap">
+                <canvas id="heatmapCanvas" class="heatmap-map"></canvas>
+                <div id="userPlaceholder" class="heatmap-placeholder">
+                    รอ Admin เริ่มสตรีม…
+                </div>
+            </div>
+            <div class="heatmap-legend">
+                <span>Low</span>
+                <div class="heatmap-legend-bar"></div>
+                <span>High</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="user.js"></script>
+</body>
+</html>
