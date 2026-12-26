@@ -2,6 +2,8 @@
 
 CALER watches road traffic through a camera, detects and tracks vehicles, and estimates their CO2 emissions in real time. Built for the CDG Hackathon.
 
+> **Prototype:** This is a hackathon prototype for demonstration and learning. It is not ready for production use. Parts are unfinished, and its CO2 figures are rough estimates that have not been validated.
+
 ## Features
 
 - Detects cars, motorcycles, buses and trucks with YOLOv8 and tracks them with ByteTrack
@@ -110,3 +112,9 @@ These factors are fixed values set in `backend/config.py`. They give estimates, 
 - "Cumulative CO2" is not a full total: a vehicle's CO2 is removed 30 seconds after it was last seen.
 - Each open WebSocket page reads frames from the same camera, so several viewers split the frames and can skew the numbers.
 - The API has no authentication and allows all origins. Use it only on a trusted local machine.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).
+
+It depends on [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics), which is licensed separately under AGPL-3.0 or an Ultralytics Enterprise License. The MIT License does not cover Ultralytics or its models, and their terms still apply when you use or distribute this project.
