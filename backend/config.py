@@ -2,62 +2,211 @@ from dataclasses import dataclass, field
 from typing import Dict, Tuple
 
 
+# ============================================================
+# CAMERA
+# ============================================================
+
 @dataclass(frozen=True)
 class CameraConfig:
     default_index: int = 0
+
     target_fps: int = 30
+
     use_dshow_on_windows: bool = True
+
     fourcc: str = "MJPG"
 
 
+# ============================================================
+# OBJECT DETECTION
+# ============================================================
+
 @dataclass(frozen=True)
 class DetectionConfig:
-    model_path: str = "yolov8n.pt"
-    default_confidence: float = 0.35
-    tracker: str = "bytetrack.yaml"
-    vehicle_classes: Dict[int, str] = field(default_factory=lambda: {
-        2: "car",
-        3: "motorcycle",
-        5: "bus",
-        7: "truck",
-    })
 
+    # ========================================================
+    # เปลี่ยนตรงนี้เป็นชื่อโมเดลที่คุณ Train เอง
+    # ========================================================
+    model_path: str = "best.pt"
+
+    # ความมั่นใจขั้นต่ำของโมเดล
+    default_confidence: float = 0.35
+
+    # Object tracker
+    tracker: str = "bytetrack.yaml"
+
+    # ========================================================
+    # CLASS ของโมเดลที่ Train เอง
+    #
+    # ตัวอย่างนี้สมมติว่าใน dataset ของคุณ:
+    #
+    # 0 = ICE
+    # 1 = HEV
+    # 2 = EV
+    #
+    # ถ้า class ID ใน Roboflow ของคุณไม่ใช่แบบนี้
+    # ต้องเปลี่ยนตรงนี้ให้ตรงกับ dataset จริง
+    # ========================================================
+
+    vehicle_classes: Dict[int, str] = field(
+        default_factory=lambda: {
+            0: "ICE",
+            1: "HEV",
+            2: "EV",
+        }
+    )
+
+
+# ============================================================
+# CO2 EMISSION
+# ============================================================
 
 @dataclass(frozen=True)
 class EmissionConfig:
-    idle_speed_threshold_kmh: float = 3.0
-    rolling_window_seconds: int = 60
-    default_alert_threshold_g_per_min: float = 1500.0
-    factors: Dict[str, Dict[str, float]] = field(default_factory=lambda: {
-        "motorcycle": {"moving_g_per_km": 90.0,  "idle_g_per_min": 5.0},
-        "car":        {"moving_g_per_km": 180.0, "idle_g_per_min": 15.0},
-        "bus":        {"moving_g_per_km": 900.0, "idle_g_per_min": 60.0},
-        "truck":      {"moving_g_per_km": 700.0, "idle_g_per_min": 45.0},
-    })
 
+    # ========================================================
+    # ถ้ารถวิ่งต่ำกว่าค่านี้ จะถือว่า IDLING
+    # ========================================================
+
+    idle_speed_threshold_kmh: float = 3.0
+
+    # ========================================================
+    # ใช้คำนวณค่า CO2 เฉลี่ยย้อนหลัง
+    # ========================================================
+
+    rolling_window_seconds: int = 60
+
+    # ========================================================
+    # ถ้า CO2 rate สูงกว่าค่านี้ จะเกิด Alert
+    # ========================================================
+
+    default_alert_threshold_g_per_min: float = 1500.0
+
+    # ========================================================
+    # EMISSION FACTORS
+    #
+    # moving_g_per_km:
+    #     CO2 โดยประมาณเมื่อรถกำลังวิ่ง
+    #
+    # idle_g_per_min:
+    #     CO2 โดยประมาณขณะรถหยุด/เดินเบา
+    #
+    # หมายเหตุ:
+    # ตัวเลขด้านล่างเป็นค่าตั้งต้นสำหรับระบบ
+    # ต้องปรับตามแหล่งข้อมูล/สมมติฐานที่คุณใช้ในงานจริง
+    # ========================================================
+
+    factors: Dict[str, Dict[str, float]] = field(
+        default_factory=lambda: {
+
+            # ------------------------------------------------
+            # ICE
+            # ------------------------------------------------
+            "ICE": {
+                "moving_g_per_km": 180.0,
+                "idle_g_per_min": 15.0,
+            },
+
+            # ------------------------------------------------
+            # HEV
+            # ------------------------------------------------
+            "HEV": {
+                "moving_g_per_km": 120.0,
+                "idle_g_per_min": 8.0,
+            },
+
+            # ------------------------------------------------
+            # EV
+            # ------------------------------------------------
+            "EV": {
+                "moving_g_per_km": 0.0,
+                "idle_g_per_min": 0.0,
+            },
+        }
+    )
+
+
+# ============================================================
+# UI / HEATMAP
+# ============================================================
 
 @dataclass(frozen=True)
 class UIConfig:
+
     page_title: str = "CALER — Carbon Command Center"
+
     page_icon: str = "🌱"
+
     layout: str = "wide"
+
+    # ========================================================
+    # Heatmap = 20 x 20
+    # ========================================================
+
     heatmap_grid: Tuple[int, int] = (20, 20)
+
+    # ========================================================
+    # เก็บตำแหน่งย้อนหลังของแต่ละ Track
+    # ========================================================
+
     track_history_len: int = 30
+
+    # ========================================================
+    # Alert log
+    # ========================================================
+
     alert_log_path: str = "alerts_log.csv"
+
+    # ========================================================
+    # ถ้าไม่เห็นรถนานเกินเวลานี้
+    # จะลบ Track ออกจากระบบ
+    # ========================================================
+
     stale_track_seconds: float = 30.0
 
+    # ========================================================
+    # Heatmap
+    # ========================================================
+
+    heatmap_window_seconds: float = 30.0
+
+    # การลดค่าของข้อมูลเก่า
+    heatmap_decay: float = 0.92
+
+    # ค่าสูงสุดสำหรับ normalize ฝั่ง UI
+    heatmap_max_value: float = 100.0
+
+    # ========================================================
+    # UI COLORS
+    # ========================================================
+
     color_bg: str = "#0E1117"
+
     color_panel: str = "#161A23"
+
     color_border: str = "#262B36"
-    color_accent: str = "#22C55E"      
-    color_danger: str = "#EF4444"      
-    color_warning: str = "#F59E0B"     
+
+    color_accent: str = "#22C55E"
+
+    color_danger: str = "#EF4444"
+
+    color_warning: str = "#F59E0B"
+
     color_text_primary: str = "#F5F5F5"
+
     color_text_muted: str = "#9CA3AF"
+
     font_family: str = "'Inter', 'Segoe UI', sans-serif"
 
 
+# ============================================================
+# GLOBAL CONFIG INSTANCES
+# ============================================================
+
 CAMERA = CameraConfig()
+
 DETECTION = DetectionConfig()
+
 EMISSION = EmissionConfig()
+
 UI = UIConfig()
